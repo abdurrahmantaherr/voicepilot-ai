@@ -1,0 +1,14 @@
+[project]
+name = "voicepilot-api"
+version = "0.1.0"
+description = "VoicePilot FastAPI service: public, internal and webhook APIs."
+readme = "README.md"
+authors = [
+    { name = "abdurrahmantaherr" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.12.23,<0.13.0"]
+build-backend = "uv_build"

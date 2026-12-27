@@ -1,0 +1,77 @@
+# Workspace root for VoicePilot AI. This root is not itself a package (`package = false`);
+# it ties the workspace members together and holds shared tool configuration.
+# See docs/02-architecture.md §5 for the repository layout.
+
+[project]
+name = "voicepilot-ai"
+version = "0.1.0"
+description = "Multilingual AI voice operations assistant (learning project)."
+requires-python = ">=3.12"
+dependencies = [
+    "voicepilot-api",
+    "voicepilot-contracts",
+    "voicepilot-core",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*", "apps/api"]
+
+[tool.uv.sources]
+voicepilot-core = { workspace = true }
+voicepilot-contracts = { workspace = true }
+voicepilot-api = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+# --- Ruff: linting + formatting ---------------------------------------------------------
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["packages/*/src", "apps/*/src"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # import sorting
+    "B",        # bugbear (likely bugs)
+    "UP",       # modern Python syntax
+    "N",        # naming
+    "SIM",      # simplifications
+    "S",        # security (bandit)
+    "ASYNC",    # async pitfalls
+    "PT",       # pytest style
+    "RUF",      # ruff-specific
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]  # `assert` is how pytest works
+
+# --- mypy: static type checking (strict everywhere) ------------------------------------
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+files = [
+    "packages/core/src",
+    "packages/core/tests",
+    "packages/contracts/src",
+    "packages/contracts/tests",
+    "apps/api/src",
+    "apps/api/tests",
+]
+
+# --- pytest -----------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["packages", "apps"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+xfail_strict = true
