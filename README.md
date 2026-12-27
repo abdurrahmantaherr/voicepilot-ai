@@ -4,7 +4,7 @@ A multilingual (English / Urdu / Roman Urdu) AI voice operations assistant for a
 
 > **Learning project.** Built step by step with production-style practices. All customer data is synthetic.
 
-**Status:** Phase 2.1 (repository tooling) complete. Next: Phase 2.2 (Docker Compose foundation). See the [roadmap](docs/09-implementation-plan.md).
+**Status:** Phases 2.1 (repository tooling) and 2.2 (Docker Compose foundation) complete. In progress: Phase 2.3 (minimal FastAPI service). See the [roadmap](docs/09-implementation-plan.md).
 
 ## Documentation
 

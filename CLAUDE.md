@@ -8,7 +8,7 @@ Full design lives in `docs/` — start at `docs/README.md`. Decisions and their 
 
 ## Current phase
 
-**Phase 1 (discovery & architecture) — approved 2026-12-28.** **Phase 2.1 (repo tooling) complete** and merged into `main` (PR #1). **Phase 2.2 (Docker Compose foundation) implemented on `feature/phase-2.2-compose` — awaiting owner review**; do not push or merge it without approval. Roadmap: `docs/09-implementation-plan.md` — the MVP ends at Phase 11; Stretch A–C are optional.
+**Phase 1 (discovery & architecture) — approved 2026-12-28.** **Phase 2.1 (repo tooling) complete** and merged into `main` (PR #1). **Phase 2.2 (Docker Compose foundation) complete** and merged into `main` (PR #2). **Phase 2.3 (minimal FastAPI service) in progress** on `feature/phase-2.3-api-skeleton`; do not push or merge it without owner approval. Roadmap: `docs/09-implementation-plan.md` — the MVP ends at Phase 11; Stretch A–C are optional.
 
 - **Approved decisions** may not be changed without a new owner decision recorded in `docs/10-decisions.md`.
 - **Deferred decisions** (D-04b, D-05, D-06, D-10, D-11, D-13, D-17) are decided at the start of the phase named in the log — raise them with the owner then; don't pre-empt them.
