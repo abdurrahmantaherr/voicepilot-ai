@@ -65,6 +65,10 @@ Run from the repo root (inside WSL Ubuntu):
 | Add a dependency | `uv add <pkg>` (in the member's directory) · dev tool: `uv add --dev <pkg>` (repo root) |
 | Local infrastructure | `docker compose up -d` · `docker compose ps` · `docker compose down` (`-v` deletes all data) — `.env` sets `COMPOSE_FILE` |
 | Infrastructure acceptance checks | `scripts/verify-compose.sh` |
+| Quick tests (no Docker) | `uv run pytest -m "not integration"` |
+| Run the API locally | `uv run uvicorn voicepilot_api.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log` |
+
+API conventions (Phase 2.3): build the app with `create_app(settings, checks)` so tests can inject fakes; settings via `Settings` (`VP_` prefix, secrets as `SecretStr`); log with structlog key-value events, never exception messages from drivers; metrics labels use route templates only. Tests needing Docker are marked `@pytest.mark.integration` and pin images from `infra/compose/docker-compose.yml`; share test helpers through fixtures, not `from conftest import`.
 
 Infrastructure rules (Phase 2.2): every published port binds to `127.0.0.1`; images are pinned to exact versions; all credentials come from `.env` (compose fails fast if missing); containers run as non-root with `no-new-privileges`; never use LiveKit `--dev` mode. Grafana is on host port **3001** (3000 is reserved for the Next.js dashboard).
 

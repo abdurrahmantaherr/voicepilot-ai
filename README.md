@@ -38,11 +38,29 @@ Development happens inside **WSL 2 (Ubuntu)** on Windows, or natively on Linux/m
 
 | Task | Command |
 |---|---|
-| Run tests | `uv run pytest` |
+| Run all tests (integration tests need Docker) | `uv run pytest` |
+| Run quick tests only | `uv run pytest -m "not integration"` |
 | Lint | `uv run ruff check .` |
 | Format | `uv run ruff format .` |
 | Type-check | `uv run mypy` |
 | All pre-commit hooks (incl. gitleaks secret scan) | `uv run pre-commit run --all-files` |
+
+## Run the API
+
+With the local infrastructure running (next section), start the API from the repository root:
+
+```bash
+uv run uvicorn voicepilot_api.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+| Endpoint | Purpose |
+|---|---|
+| http://127.0.0.1:8000/healthz | Liveness: the process is up (always 200) |
+| http://127.0.0.1:8000/readyz | Readiness: 200 if Postgres, Redis and Qdrant answer, otherwise 503 |
+| http://127.0.0.1:8000/metrics | Prometheus metrics |
+| http://127.0.0.1:8000/docs | Interactive API docs (not in production) |
+
+Logs are JSON lines on stdout; every response carries an `X-Request-Id` header that also appears in the logs.
 
 ## Local infrastructure (Docker Compose)
 
@@ -81,7 +99,7 @@ Grafana reads the admin login from `.env` only when its data volume is first cre
 ```
 packages/core/        domain + application services (no web/voice framework code)
 packages/contracts/   models shared by the API and the voice agent
-apps/api/             FastAPI service
+apps/api/             FastAPI service (settings, logging, health, metrics)
 infra/compose/        docker-compose.yml + LiveKit config
 infra/prometheus/     Prometheus scrape config
 infra/grafana/        Grafana provisioning (data sources)

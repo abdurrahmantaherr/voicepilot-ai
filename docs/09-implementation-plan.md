@@ -11,7 +11,7 @@ Deliverables: `docs/01`–`10`, `CLAUDE.md`, decision review. Accepted by owner 
 
 ## Phase 2 — Foundations (no business features, no accounts)
 
-Progress: **2.1 ✅ complete** (2026-12-28 — pytest, Ruff, mypy and all pre-commit hooks incl. gitleaks pass in WSL Ubuntu) · **2.2 ✅ complete** (2026-12-28 — all 33 `scripts/verify-compose.sh` checks pass; PR #2) · 2.3 in progress · 2.4
+Progress: **2.1 ✅ complete** (2026-12-28 — pytest, Ruff, mypy and all pre-commit hooks incl. gitleaks pass in WSL Ubuntu) · **2.2 ✅ complete** (2026-12-28 — all 33 `scripts/verify-compose.sh` checks pass; PR #2) · **2.3 implemented — in owner review** (26 unit + 3 integration tests; manual `/readyz` 200 → 503 → 200 against the stack) · 2.4
 
 | # | Milestone | Acceptance test |
 |---|---|---|
