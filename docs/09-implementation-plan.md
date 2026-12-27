@@ -11,12 +11,12 @@ Deliverables: `docs/01`–`10`, `CLAUDE.md`, decision review. Accepted by owner 
 
 ## Phase 2 — Foundations (no business features, no accounts)
 
-Progress: **2.1 ✅ complete** (2026-12-28 — pytest, Ruff, mypy and all pre-commit hooks incl. gitleaks pass in WSL Ubuntu) · 2.2 next · 2.3 · 2.4
+Progress: **2.1 ✅ complete** (2026-12-28 — pytest, Ruff, mypy and all pre-commit hooks incl. gitleaks pass in WSL Ubuntu) · **2.2 implemented — in owner review** (all `scripts/verify-compose.sh` checks pass) · 2.3 · 2.4
 
 | # | Milestone | Acceptance test |
 |---|---|---|
 | 2.1 | Repo tooling: `uv` workspace (`packages/core`, `packages/contracts`, `apps/api`), Ruff, mypy, pytest, pre-commit, gitleaks, `.editorconfig`, `.gitattributes`, `.gitignore`, `.env.example`, README, ADR template | `uv run pytest` passes a smoke test; `uv run ruff check .` and `uv run mypy` clean; gitleaks hook runs |
-| 2.2 | `infra/compose`: postgres 18, redis, qdrant, livekit-server (dev mode), prometheus, grafana — healthchecks, internal network, no public DB ports | `docker compose up -d` → all services `healthy` |
+| 2.2 | `infra/compose`: postgres 18, redis, qdrant, livekit-server (config file + `.env` keys, no `--dev`), prometheus, grafana — healthchecks, persistent volumes, ports bound to `127.0.0.1`, credentials from `.env` (T-13) | `docker compose up -d` → all services `healthy`; `scripts/verify-compose.sh` passes |
 | 2.3 | Minimal FastAPI app: `/healthz`, `/readyz` (Postgres, Redis, Qdrant), `/metrics`, pydantic-settings, structlog JSON logs with request IDs | Integration test (testcontainers): `/readyz` = 200 with deps up, 503 with Postgres down |
 | 2.4 | GitHub Actions CI: lint, typecheck, tests, docker build, gitleaks, dependency audit | A PR shows a green CI run |
 

@@ -44,16 +44,52 @@ Development happens inside **WSL 2 (Ubuntu)** on Windows, or natively on Linux/m
 | Type-check | `uv run mypy` |
 | All pre-commit hooks (incl. gitleaks secret scan) | `uv run pre-commit run --all-files` |
 
+## Local infrastructure (Docker Compose)
+
+Six supporting services run in Docker: PostgreSQL, Redis, Qdrant, LiveKit, Prometheus and Grafana. Every port is bound to `127.0.0.1`, so they are reachable only from this computer.
+
+**First time:** create `.env` from the example and replace every `change-me` value (e.g. with `openssl rand -hex 32`), then restrict it to your user:
+
+```bash
+cp .env.example .env && chmod 600 .env   # then edit .env
+```
+
+`.env` also sets `COMPOSE_FILE`, so plain `docker compose` commands work from the repository root.
+
+| Task | Command |
+|---|---|
+| Start everything (background) | `docker compose up -d` |
+| Status and health | `docker compose ps` |
+| Run the acceptance checks | `scripts/verify-compose.sh` |
+| Follow one service's logs | `docker compose logs -f postgres` |
+| Stop (keep data) | `docker compose down` |
+| Stop and **delete all data** | `docker compose down -v` |
+
+| Service | Address | Login |
+|---|---|---|
+| PostgreSQL 18 | `127.0.0.1:5432` | `VP_POSTGRES_USER` / `VP_POSTGRES_PASSWORD` |
+| Redis 8.12 | `127.0.0.1:6379` | `VP_REDIS_PASSWORD` |
+| Qdrant 1.21 | http://127.0.0.1:6333 | header `api-key: <VP_QDRANT_API_KEY>` |
+| LiveKit 1.14 | http://127.0.0.1:7880 (+ 7881/tcp, 7882/udp) | `VP_LIVEKIT_API_KEY` / `VP_LIVEKIT_API_SECRET` |
+| Prometheus 3.17 | http://127.0.0.1:9090 | — (local only) |
+| Grafana 13.4 | http://127.0.0.1:3001 | `VP_GRAFANA_ADMIN_USER` / `VP_GRAFANA_ADMIN_PASSWORD` |
+
+Grafana reads the admin login from `.env` only when its data volume is first created. To change it later, use the Grafana UI, or reset with `docker compose down -v` (deletes all data).
+
 ## Repository layout
 
 ```
 packages/core/        domain + application services (no web/voice framework code)
 packages/contracts/   models shared by the API and the voice agent
 apps/api/             FastAPI service
+infra/compose/        docker-compose.yml + LiveKit config
+infra/prometheus/     Prometheus scrape config
+infra/grafana/        Grafana provisioning (data sources)
+scripts/              developer scripts (e.g. verify-compose.sh)
 docs/                 design documentation; docs/adr/ decision records
 ```
 
-More apps (agent, worker, dashboard) and `infra/` arrive in later phases.
+More apps (agent, worker, dashboard) arrive in later phases.
 
 ## Branches
 

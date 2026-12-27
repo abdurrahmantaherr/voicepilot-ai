@@ -1,0 +1,166 @@
+# VoicePilot AI — local infrastructure (Phase 2.2)
+#
+# Start from the repository root (the root `.env` sets COMPOSE_FILE to this file):
+#   docker compose up -d        # start everything in the background
+#   docker compose ps           # status + health
+#   docker compose down         # stop (data is kept in volumes)
+#   docker compose down -v      # stop AND delete all data
+#
+# Security rules applied to every service (docs/06-security.md):
+#   - published ports bind to 127.0.0.1 only (reachable from this machine, not the network)
+#   - no default credentials: passwords/keys come from `.env` (startup fails if missing)
+#   - containers run as non-root users and cannot gain new privileges
+#   - exact image versions are pinned (SEC-19)
+
+name: voicepilot
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  networks:
+    - backend
+
+services:
+  # --- PostgreSQL: the system of record ----------------------------------------------------
+  postgres:
+    <<: *hardening
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: ${VP_POSTGRES_USER:?set VP_POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${VP_POSTGRES_PASSWORD:?set VP_POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${VP_POSTGRES_DB:?set VP_POSTGRES_DB in .env}
+    volumes:
+      # PostgreSQL 18 images keep data under /var/lib/postgresql/<version>/...
+      - postgres-data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # --- Redis: short-term memory (queues, live state, rate limits) --------------------------
+  redis:
+    <<: *hardening
+    image: redis:8.12.2
+    command:
+      - redis-server
+      - --requirepass
+      - ${VP_REDIS_PASSWORD:?set VP_REDIS_PASSWORD in .env}
+      - --appendonly
+      - "yes"
+    environment:
+      # Lets `redis-cli` (used by the health check) authenticate without a password flag.
+      REDISCLI_AUTH: ${VP_REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # --- Qdrant: vector search for the knowledge base ----------------------------------------
+  qdrant:
+    <<: *hardening
+    image: qdrant/qdrant:v1.21.0-unprivileged   # runs as uid 1000 instead of root
+    environment:
+      QDRANT__SERVICE__API_KEY: ${VP_QDRANT_API_KEY:?set VP_QDRANT_API_KEY in .env}
+      QDRANT__TELEMETRY_DISABLED: "true"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    ports:
+      - "127.0.0.1:6333:6333"   # HTTP API
+    healthcheck:
+      # The image has no curl/wget, so use bash's built-in TCP support to call /readyz.
+      test:
+        - CMD
+        - bash
+        - -c
+        - exec 3<>/dev/tcp/127.0.0.1/6333 && printf 'GET /readyz HTTP/1.0\r\n\r\n' >&3 && head -n 1 <&3 | grep -q ' 200 '
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # --- LiveKit: real-time audio rooms (used from the voice phases) -------------------------
+  livekit:
+    <<: *hardening
+    image: livekit/livekit-server:v1.14.1
+    user: "65532:65532"
+    command: ["--config", "/etc/livekit.yaml"]
+    environment:
+      # API key + secret from .env (never the public dev-mode keys).
+      LIVEKIT_KEYS: "${VP_LIVEKIT_API_KEY:?set VP_LIVEKIT_API_KEY in .env}: ${VP_LIVEKIT_API_SECRET:?set VP_LIVEKIT_API_SECRET in .env}"
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "127.0.0.1:7880:7880"       # HTTP / WebSocket signalling
+      - "127.0.0.1:7881:7881"       # WebRTC over TCP (fallback)
+      - "127.0.0.1:7882:7882/udp"   # WebRTC over UDP (media)
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7880/"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # --- Prometheus: collects metrics --------------------------------------------------------
+  prometheus:
+    <<: *hardening
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ../prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/healthy"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # --- Grafana: dashboards on top of Prometheus --------------------------------------------
+  grafana:
+    <<: *hardening
+    image: grafana/grafana:13.4.1
+    environment:
+      GF_SECURITY_ADMIN_USER: ${VP_GRAFANA_ADMIN_USER:?set VP_GRAFANA_ADMIN_USER in .env}
+      GF_SECURITY_ADMIN_PASSWORD: ${VP_GRAFANA_ADMIN_PASSWORD:?set VP_GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ../grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      # Host port 3001, because 3000 is reserved for the Next.js dashboard (Phase 8).
+      - "127.0.0.1:3001:3000"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+networks:
+  backend:
+
+volumes:
+  postgres-data:
+  redis-data:
+  qdrant-data:
+  prometheus-data:
+  grafana-data:

@@ -1,0 +1,20 @@
+# LiveKit server — local development settings (Phase 2.2).
+# Option names follow LiveKit's config-sample.yaml for v1.14.1.
+# The API key/secret are NOT here: they come from `.env` via the LIVEKIT_KEYS environment
+# variable set in docker-compose.yml. We deliberately do not use `--dev` mode, which turns on
+# debug endpoints and uses publicly known keys.
+
+port: 7880                # HTTP / WebSocket signalling
+
+rtc:
+  tcp_port: 7881          # WebRTC over TCP (fallback when UDP is blocked)
+  udp_port: 7882          # all WebRTC UDP traffic through one port ("UDP mux")
+  use_external_ip: false  # local only: don't discover a public IP via STUN
+  node_ip: 127.0.0.1      # advertise localhost to browsers on this machine
+
+prometheus:
+  port: 6789              # metrics for Prometheus (internal Docker network only)
+
+logging:
+  level: info
+  json: true              # structured logs, like the rest of the platform

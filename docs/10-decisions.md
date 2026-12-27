@@ -10,7 +10,7 @@
 | D-01 | Demo business | **Fictional Pakistani salon** (ladies/gents sections, stylists, services, product/voucher orders) | **Approved** 2026-12-28 | — |
 | D-02 | Tenancy | Single tenant, `tenant_id` on every business table, no RLS yet | **Approved** 2026-12-28 | — |
 | D-03 | Agent data access | Agent calls call-scoped internal API endpoints; never touches the DB | **Approved** 2026-12-28 | — |
-| D-04a | LiveKit for local development | Self-hosted `livekit-server` (dev mode) in Docker Compose | **Approved** 2026-12-28 | — |
+| D-04a | LiveKit for local development | Self-hosted `livekit-server` in Docker Compose, configured by `infra/compose/livekit.yaml` with API key/secret from `.env` — the insecure `--dev` flag is not used (refined by T-13) | **Approved** 2026-12-28 | — |
 | D-04b | LiveKit for voice/telephony | Recommended: LiveKit Cloud Build plan. Note: free plan is a hard cap with ~$2.50 Inference credit; phone numbers US-only | **Deferred** | Phase 9 |
 | D-05 | LLM provider | Recommended: choose by Urdu-script + tool-calling eval; Anthropic Claude Haiku-tier as first candidate | **Deferred** | Phase 5 |
 | D-06 | STT / TTS providers | Recommended: STT Soniox (fallback Deepgram); TTS Azure ur-PK (fallback Cartesia Sonic 3.6) | **Deferred** | Spike S-1 / Phase 9 |
@@ -43,6 +43,7 @@
 | T-10 | Ruff, mypy, pre-commit, gitleaks, import-linter, GitHub Actions | **Approved** 2026-12-28 |
 | T-11 | Development environment: **WSL 2 Ubuntu** (repo in the Linux filesystem). Reason: Windows Smart App Control blocks unsigned native tools (mypy, gitleaks, venv launchers) on the owner's machine; Smart App Control stays on | **Approved** 2026-12-28 |
 | T-12 | Source control: **public GitHub repo**; `main` holds reviewed work; one branch per milestone `feature/phase-<n>.<m>-<name>`, merged after owner review | **Approved** 2026-12-28 |
+| T-13 | Local infrastructure conventions (Phase 2.2): ports bound to `127.0.0.1`; exact image tags; all credentials from `.env` incl. Redis password and Qdrant API key; non-root containers (Qdrant `-unprivileged` image, LiveKit uid 65532) with `no-new-privileges`; LiveKit runs from a config file with `.env` keys instead of the insecure `--dev` flag (refines D-04a); Grafana on host port 3001; `.env` sets `COMPOSE_FILE` | **Approved** 2026-12-28 |
 
 ## C. Change history
 
@@ -52,3 +53,4 @@
 | 2026-12-28 | Decision review: factual correction to D-04 (LiveKit free-tier limits) |
 | 2026-12-28 | Owner approval: D-01 changed from clinic to **salon**; MVP scope reduced (new D-18); postponements applied (D-04 split into D-04a approved / D-04b deferred; D-05, D-06, D-10, D-11, D-13 deferred; new D-17 deferred); all other defaults and T-01–T-10 approved |
 | 2026-12-28 | Phase 2.1: owner approved T-11 (develop in WSL Ubuntu, after Smart App Control blocked mypy/gitleaks on Windows) and T-12 (public GitHub repo, feature branch per milestone) |
+| 2026-12-28 | Phase 2.2: owner approved T-13 (local infrastructure conventions); D-04a wording updated to match (LiveKit config file + `.env` keys, no `--dev`) |

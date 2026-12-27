@@ -8,7 +8,7 @@ Full design lives in `docs/` — start at `docs/README.md`. Decisions and their 
 
 ## Current phase
 
-**Phase 1 (discovery & architecture) — approved 2026-12-28.** **Phase 2.1 (repo tooling) complete** (2026-12-28; all checks pass in WSL Ubuntu); to be merged into `main` via pull request after owner approval. **Next: Phase 2.2** (Docker Compose foundation) on `feature/phase-2.2-compose` — starts only after the owner approves the 2.2 plan. Roadmap: `docs/09-implementation-plan.md` — the MVP ends at Phase 11; Stretch A–C are optional.
+**Phase 1 (discovery & architecture) — approved 2026-12-28.** **Phase 2.1 (repo tooling) complete** and merged into `main` (PR #1). **Phase 2.2 (Docker Compose foundation) implemented on `feature/phase-2.2-compose` — awaiting owner review**; do not push or merge it without approval. Roadmap: `docs/09-implementation-plan.md` — the MVP ends at Phase 11; Stretch A–C are optional.
 
 - **Approved decisions** may not be changed without a new owner decision recorded in `docs/10-decisions.md`.
 - **Deferred decisions** (D-04b, D-05, D-06, D-10, D-11, D-13, D-17) are decided at the start of the phase named in the log — raise them with the owner then; don't pre-empt them.
@@ -63,6 +63,10 @@ Run from the repo root (inside WSL Ubuntu):
 | Type-check | `uv run mypy` |
 | All hooks incl. gitleaks | `uv run pre-commit run --all-files` |
 | Add a dependency | `uv add <pkg>` (in the member's directory) · dev tool: `uv add --dev <pkg>` (repo root) |
+| Local infrastructure | `docker compose up -d` · `docker compose ps` · `docker compose down` (`-v` deletes all data) — `.env` sets `COMPOSE_FILE` |
+| Infrastructure acceptance checks | `scripts/verify-compose.sh` |
+
+Infrastructure rules (Phase 2.2): every published port binds to `127.0.0.1`; images are pinned to exact versions; all credentials come from `.env` (compose fails fast if missing); containers run as non-root with `no-new-privileges`; never use LiveKit `--dev` mode. Grafana is on host port **3001** (3000 is reserved for the Next.js dashboard).
 
 Only document commands that exist.
 
