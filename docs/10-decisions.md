@@ -41,6 +41,8 @@
 | T-08 | structlog JSON logs, Prometheus metrics from LiveKit events; OpenTelemetry in Stretch B | **Approved** 2026-12-28 |
 | T-09 | pytest + testcontainers; LiveKit Agents test helpers; scenario evals (deterministic per PR, LLM-judged on demand/nightly) | **Approved** 2026-12-28 |
 | T-10 | Ruff, mypy, pre-commit, gitleaks, import-linter, GitHub Actions | **Approved** 2026-12-28 |
+| T-11 | Development environment: **WSL 2 Ubuntu** (repo in the Linux filesystem). Reason: Windows Smart App Control blocks unsigned native tools (mypy, gitleaks, venv launchers) on the owner's machine; Smart App Control stays on | **Approved** 2026-12-28 |
+| T-12 | Source control: **public GitHub repo**; `main` holds reviewed work; one branch per milestone `feature/phase-<n>.<m>-<name>`, merged after owner review | **Approved** 2026-12-28 |
 
 ## C. Change history
 
@@ -49,3 +51,4 @@
 | 2026-12-28 | Initial decision set proposed in Phase 1 |
 | 2026-12-28 | Decision review: factual correction to D-04 (LiveKit free-tier limits) |
 | 2026-12-28 | Owner approval: D-01 changed from clinic to **salon**; MVP scope reduced (new D-18); postponements applied (D-04 split into D-04a approved / D-04b deferred; D-05, D-06, D-10, D-11, D-13 deferred; new D-17 deferred); all other defaults and T-01–T-10 approved |
+| 2026-12-28 | Phase 2.1: owner approved T-11 (develop in WSL Ubuntu, after Smart App Control blocked mypy/gitleaks on Windows) and T-12 (public GitHub repo, feature branch per milestone) |

@@ -8,7 +8,7 @@ Full design lives in `docs/` — start at `docs/README.md`. Decisions and their 
 
 ## Current phase
 
-**Phase 1 (discovery & architecture) — approved 2026-12-28.** Phase 2 (foundations) has **not** started; wait for the owner's explicit go-ahead. Roadmap: `docs/09-implementation-plan.md` — the MVP ends at Phase 11; Stretch A–C are optional.
+**Phase 1 (discovery & architecture) — approved 2026-12-28.** **Phase 2.1 (repo tooling) complete** (2026-12-28; all checks pass in WSL Ubuntu); to be merged into `main` via pull request after owner approval. **Next: Phase 2.2** (Docker Compose foundation) on `feature/phase-2.2-compose` — starts only after the owner approves the 2.2 plan. Roadmap: `docs/09-implementation-plan.md` — the MVP ends at Phase 11; Stretch A–C are optional.
 
 - **Approved decisions** may not be changed without a new owner decision recorded in `docs/10-decisions.md`.
 - **Deferred decisions** (D-04b, D-05, D-06, D-10, D-11, D-13, D-17) are decided at the start of the phase named in the log — raise them with the owner then; don't pre-empt them.
@@ -42,7 +42,8 @@ Full design lives in `docs/` — start at `docs/README.md`. Decisions and their 
 - API: `/api/v1` (public), `/internal/v1` (agent only), RFC 9457 problem+json errors, cursor pagination, `Idempotency-Key` on mutating POSTs.
 - Logging: structlog JSON with `call_id` / `request_id`. **Never log** phone numbers, transcripts, OTPs or verification answers. No PII in Prometheus labels.
 - Migrations: Alembic only; never edit an applied migration.
-- Commits: small, focused, imperative messages. Don't commit or push unless asked.
+- Commits: small, focused, conventional-style messages (`feat:`, `fix:`, `docs:`, `chore:`, `test:`). Don't commit or push unless asked.
+- **Branches (T-12):** never work directly on `main`. One branch per milestone: `feature/phase-<n>.<m>-<short-name>` (e.g. `feature/phase-2.2-compose`). Merge into `main` only after owner review (via pull request once CI exists). Remote: public GitHub repo — so never commit secrets, real customer data, or personal email addresses.
 
 ## Testing expectations
 
@@ -52,8 +53,20 @@ Full design lives in `docs/` — start at `docs/README.md`. Decisions and their 
 
 ## Commands
 
-*To be filled in during Phase 2 (e.g. `uv run pytest`, `docker compose -f infra/compose/docker-compose.yml up -d`). Do not document commands that don't exist yet.*
+Run from the repo root (inside WSL Ubuntu):
+
+| Task | Command |
+|---|---|
+| Install / update dependencies | `uv sync` |
+| Tests | `uv run pytest` |
+| Lint / format | `uv run ruff check .` · `uv run ruff format .` |
+| Type-check | `uv run mypy` |
+| All hooks incl. gitleaks | `uv run pre-commit run --all-files` |
+| Add a dependency | `uv add <pkg>` (in the member's directory) · dev tool: `uv add --dev <pkg>` (repo root) |
+
+Only document commands that exist.
 
 ## Environment notes
 
-- Developer machine: Windows 11, Docker Desktop (WSL 2). Use LF line endings (`.gitattributes`), forward slashes in scripts, and prefer running tools via `uv run` / Docker for portability.
+- **Develop inside WSL 2 Ubuntu (T-11)**, with the repo cloned in the Linux filesystem (`~/voicepilot-ai`), not `/mnt/c`. Reason: Windows Smart App Control on the owner's machine blocks unsigned native binaries (mypy's compiled modules, gitleaks, venv launcher `.exe`s). Do not suggest disabling Smart App Control.
+- LF line endings everywhere (`.gitattributes`); Docker Desktop with WSL integration for Ubuntu.

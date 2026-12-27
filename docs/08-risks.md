@@ -24,7 +24,8 @@
 | R-14 | **Double booking** under concurrent calls | L | H | Postgres exclusion constraint + idempotency keys + short slot holds; concurrency test | 3 |
 | R-15 | **RAG hallucination** — agent invents policy answers | M | M | Retrieval score threshold, "I don't know + offer a human" behaviour, grounded-answer eval set | 7 |
 | R-16 | **Eval cost and flakiness** (LLM-judged tests are non-deterministic) | M | L | Deterministic tool/handoff assertions on every PR; LLM-judged evals nightly/on demand; track pass rate trends | 5+ |
-| R-17 | **Windows development environment** quirks (Docker Desktop, line endings, audio devices for console mode) | M | L | `.gitattributes` for LF; everything runs in Docker or via `uv`; document setup | 2 |
+| R-17 | **Windows development environment** — *occurred in Phase 2.1:* Smart App Control blocks unsigned native tools (mypy, gitleaks, venv launchers); also line endings, audio devices for console mode | H | M | Develop in WSL 2 Ubuntu (T-11); `.gitattributes` for LF; for voice console mode (Phase 9) verify microphone access from WSL or use the browser client | 2, 9 |
+| R-19 | **Public repository** exposes anything committed (secrets, personal data, commit email) | M | H | gitleaks pre-commit + CI; synthetic data only; `.env` ignored; recommend GitHub no-reply commit email | 2 |
 
 ## Dependencies
 
