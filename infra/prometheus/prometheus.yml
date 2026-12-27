@@ -1,0 +1,17 @@
+# Prometheus scrape configuration (Phase 2.2).
+# "Scraping" = Prometheus fetching each target's /metrics page every `scrape_interval`.
+# Targets use Docker service names, which resolve on the internal `backend` network.
+# More targets (api, agent, worker) are added in later milestones.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: livekit
+    static_configs:
+      - targets: ["livekit:6789"]

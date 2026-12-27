@@ -26,6 +26,7 @@
 | R-16 | **Eval cost and flakiness** (LLM-judged tests are non-deterministic) | M | L | Deterministic tool/handoff assertions on every PR; LLM-judged evals nightly/on demand; track pass rate trends | 5+ |
 | R-17 | **Windows development environment** — *occurred in Phase 2.1:* Smart App Control blocks unsigned native tools (mypy, gitleaks, venv launchers); also line endings, audio devices for console mode | H | M | Develop in WSL 2 Ubuntu (T-11); `.gitattributes` for LF; for voice console mode (Phase 9) verify microphone access from WSL or use the browser client | 2, 9 |
 | R-19 | **Public repository** exposes anything committed (secrets, personal data, commit email) | M | H | gitleaks pre-commit + CI; synthetic data only; `.env` ignored; recommend GitHub no-reply commit email | 2 |
+| R-20 | **Known vulnerabilities in upstream images** — Trivy (2026-12-28, HIGH/CRITICAL with fixes available): postgres 1 CRITICAL (Go stdlib in the `gosu` startup helper) + 29 HIGH, livekit 12, prometheus 12, grafana 98, qdrant 1, redis 0. All images are already the latest releases | M | M | Ports bound to 127.0.0.1 and no real data (dev only); update pinned tags regularly; Trivy in CI (2.4) with a documented, reviewed ignore policy instead of blanket failures | 2.4, Stretch B |
 
 ## Dependencies
 

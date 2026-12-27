@@ -144,5 +144,5 @@ Business KPIs (containment rate, escalation rate, average handle time, booking c
 
 ## 8. Environments
 
-- **Local dev:** Docker Compose runs Postgres, Redis, Qdrant, Prometheus, Grafana and a **self-hosted livekit-server in dev mode**. Python apps run either in Compose or directly with `uv run` for fast iteration.
+- **Local dev:** Docker Compose (`infra/compose/docker-compose.yml`) runs Postgres, Redis, Qdrant, Prometheus, Grafana and a **self-hosted livekit-server** configured by `infra/compose/livekit.yaml`, with its API key/secret from `.env` (LiveKit's insecure `--dev` mode is not used). All ports bind to `127.0.0.1`; conventions in decision T-13. Python apps run either in Compose or directly with `uv run` for fast iteration.
 - **Voice/telephony phases:** optionally switch to **LiveKit Cloud** (free Build plan) for LiveKit Inference (STT/TTS/LLM without separate keys) and SIP/phone numbers — avoids exposing SIP/RTP ports from a home network. The free plan is a **hard cap** with only ~$2.50 of Inference credit and a **US-only** phone number (see [07-technology](07-technology.md) §4, §6). Local development uses self-hosted LiveKit (D-04a, approved); the voice-phase hosting choice is deferred to Phase 9 (D-04b).
