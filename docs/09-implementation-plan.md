@@ -10,6 +10,9 @@ The **MVP ends at Phase 11**. Stretch phases A–C are optional.
 Deliverables: `docs/01`–`10`, `CLAUDE.md`, decision review. Accepted by owner 2026-12-28.
 
 ## Phase 2 — Foundations (no business features, no accounts)
+
+Progress: **2.1 ✅ complete** (2026-12-28 — pytest, Ruff, mypy and all pre-commit hooks incl. gitleaks pass in WSL Ubuntu) · 2.2 next · 2.3 · 2.4
+
 | # | Milestone | Acceptance test |
 |---|---|---|
 | 2.1 | Repo tooling: `uv` workspace (`packages/core`, `packages/contracts`, `apps/api`), Ruff, mypy, pytest, pre-commit, gitleaks, `.editorconfig`, `.gitattributes`, `.gitignore`, `.env.example`, README, ADR template | `uv run pytest` passes a smoke test; `uv run ruff check .` and `uv run mypy` clean; gitleaks hook runs |
