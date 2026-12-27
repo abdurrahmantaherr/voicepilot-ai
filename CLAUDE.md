@@ -1,0 +1,59 @@
+# CLAUDE.md — VoicePilot AI
+
+Multilingual (English / Urdu / Roman Urdu) AI voice operations assistant: answers calls, books appointments, looks up orders, answers from a knowledge base, escalates to humans, with a monitoring dashboard. **This is a learning project built with production-style practices.**
+
+Full design lives in `docs/` — start at `docs/README.md`. Decisions and their status (Approved / Deferred) are in `docs/10-decisions.md`.
+
+**Demo business:** a fictional Pakistani salon (ladies/gents sections, stylists, services, product & gift-voucher orders). All data is synthetic.
+
+## Current phase
+
+**Phase 1 (discovery & architecture) — approved 2026-12-28.** Phase 2 (foundations) has **not** started; wait for the owner's explicit go-ahead. Roadmap: `docs/09-implementation-plan.md` — the MVP ends at Phase 11; Stretch A–C are optional.
+
+- **Approved decisions** may not be changed without a new owner decision recorded in `docs/10-decisions.md`.
+- **Deferred decisions** (D-04b, D-05, D-06, D-10, D-11, D-13, D-17) are decided at the start of the phase named in the log — raise them with the owner then; don't pre-empt them.
+- Don't build stretch features (telephony, MFA, tracing, hybrid search, QA scoring, listen-in, settings UI, real SMS) inside MVP phases.
+
+## How to work in this repo
+
+- **Plan before implementing.** For any non-trivial change, state the plan and which docs it touches first.
+- **Work one milestone at a time.** Each milestone ends with its acceptance test passing and CI green. Don't build ahead of the current phase.
+- **Ask before** adding a new service, a new external provider, a new dependency with a large footprint, or changing anything marked *Proposed*/*Approved* in `docs/10-decisions.md`.
+- **Keep docs in sync.** If a change alters architecture, schema, API contracts, agent responsibilities or security rules, update the matching `docs/` file and the decision log **in the same change**.
+- **Explain important decisions in beginner-friendly language** — the owner is learning. Avoid listing many alternatives; recommend one and say why.
+- **Never invent API keys, credentials, phone numbers or endpoints.** Use `.env.example` with placeholder names only; real values go in an untracked `.env`. If a step needs an account, stop and tell the owner.
+
+## Architecture rules (non-negotiable)
+
+1. **The LLM is untrusted.** Authorization, identity verification and limits are enforced by deterministic code in the API — never by prompts.
+2. **The voice agent (`apps/agent`) never accesses Postgres/Redis data directly** and never imports `packages/core`. It calls the API's internal endpoints (`/internal/v1/calls/{call_id}/...`) via a typed client and publishes events to the Redis Stream.
+3. **Internal tools are scoped by `call_id`.** Tools never accept `customer_id` or `tenant_id` from the LLM.
+4. **Layering in `packages/core`:** `domain` (pure Python) ← `services` ← interfaces (routers/jobs). Services depend on `ports` (Protocols); `adapters` implement them. Dependencies point inward (import-linter enforces it).
+5. **Providers (STT/TTS/LLM/embeddings/SMS) are pluggable via config.** No provider SDK imports outside `packages/providers` or `core/adapters`.
+6. **Urdu script convention:** STT output and TTS input are Urdu script; the LLM replies in Urdu script for Urdu callers. Roman Urdu is a text/display format only.
+7. **Multi-agent orchestration uses LiveKit Agents' native handoffs.** Do not add LangGraph/CrewAI without an approved decision.
+8. Every business table has `tenant_id`; every query filters by it.
+
+## Conventions
+
+- **Python 3.12**, managed with `uv` (workspace). Type hints everywhere; `mypy --strict` on `packages/core`.
+- **Lint/format:** Ruff. **Tests:** pytest (+ testcontainers for integration). Dashboard: Next.js + TypeScript (strict), pnpm.
+- IDs: UUIDv7. Time: `timestamptz` in UTC; display in the tenant timezone (`Asia/Karachi`). Money: integer minor units. Phones: E.164.
+- API: `/api/v1` (public), `/internal/v1` (agent only), RFC 9457 problem+json errors, cursor pagination, `Idempotency-Key` on mutating POSTs.
+- Logging: structlog JSON with `call_id` / `request_id`. **Never log** phone numbers, transcripts, OTPs or verification answers. No PII in Prometheus labels.
+- Migrations: Alembic only; never edit an applied migration.
+- Commits: small, focused, imperative messages. Don't commit or push unless asked.
+
+## Testing expectations
+
+- New domain logic → unit tests. New endpoint → API test including the RBAC/verification-level matrix. New agent behaviour → a scripted scenario (deterministic assertions on tool calls/handoffs).
+- Security-relevant changes must keep the prompt-injection and verification eval suites passing.
+- LLM-judged evals are not run on every change (cost); deterministic tests are.
+
+## Commands
+
+*To be filled in during Phase 2 (e.g. `uv run pytest`, `docker compose -f infra/compose/docker-compose.yml up -d`). Do not document commands that don't exist yet.*
+
+## Environment notes
+
+- Developer machine: Windows 11, Docker Desktop (WSL 2). Use LF line endings (`.gitattributes`), forward slashes in scripts, and prefer running tools via `uv run` / Docker for portability.
